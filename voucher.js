@@ -693,7 +693,7 @@ function parseSummary(wb, hotels){
       if(!city||/^2\s*pax$/i.test(city)||/^accommodation$/i.test(city)||/^hotel$/i.test(city)) continue;
       if(/check\s*in/i.test(cin) && /^hotel$/i.test(hotel)) continue; // header
       if(!hotel&&!cin) continue;
-      const isTrain=/train/i.test(city)||/train/i.test(hotel)||/lotus/i.test(hotel);
+      const isTrain=/train/i.test(city)||/train/i.test(hotel); // 'LOTUS' alone is not a train (e.g. GOLDEN LOTUS LUXURY HOTEL)
       if(isTrain){
         // parse SE19 and times from this row notes (cols)
         const blob=[city,hotel,cin,cout,res,room,cell(sum[i],6),cell(sum[i],7)].join(' ');
@@ -704,7 +704,7 @@ function parseSummary(wb, hotels){
         if(!depT||!arrT) flags.push({level:'warn', msg:`Thiếu giờ tàu (không có trong summary) — ${city}/${hotel}. Điền giờ ${trainNo} trên ô vàng trước khi tạo file.`});
         const cinP=parseDayMon(cin), coutP=parseDayMon(cout);
         let train_text=`${cinP.dayMon||cin} - ${coutP.dayMon||cout} ${hotel||'LOTUS TRAIN'} FROM NINH BINH TO HUE (private coupe)`;
-        if(/lotus/i.test(hotel)||/night train/i.test(city))
+        if(/lotus\s*train/i.test(hotel)||/night train/i.test(city))
           train_text=`${cinP.dayMon||cin} - ${coutP.dayMon||cout} LOTUS TRAIN FROM NINH BINH TO HUE (private coupe)\n${trainNo}: ${depT||'??'} – ${arrT||'??'}`;
         // Keep ?? placeholders when times absent so the gap is visible & editable
         acc_rows.push({is_train:true, is_hotel:false, train_text, city:train_text, check_in:'', check_out:'', hotel_block:'', note:'', missing:!depT||!arrT, gaps:(!depT||!arrT)?['train_text']:[], hotel, auto_lookup:false, train_no:trainNo, train_dep:depT, train_arr:arrT});
